@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GovindTech - Electronics Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #0ea5e9;
+      --accent: #f59e0b;
+      --dark: #0f172a;
+      --dark2: #1e293b;
+      --gray: #64748b;
+      --light: #f1f5f9;
+      --white: #ffffff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#f8fafc; color:var(--dark); }
+
+    /* NAV */
+    nav {
+      background: var(--dark);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+    }
+    .nav-brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+    .nav-brand .logo { width:36px; height:36px; background:var(--primary); border-radius:8px; display:flex; align-items:center; justify-content:center; }
+    .nav-brand span { color:white; font-size:1.2rem; font-weight:700; }
+    .nav-brand .logo i { color:white; font-size:1rem; }
+    .nav-links { display:flex; align-items:center; gap:8px; }
+    .nav-links a, .nav-links button {
+      color:#94a3b8; text-decoration:none; padding:8px 14px; border-radius:8px;
+      font-size:0.9rem; background:none; border:none; cursor:pointer;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links button:hover { color:white; background:rgba(255,255,255,0.08); }
+    .nav-links .active { color:white; }
+    .cart-btn { position:relative; }
+    .cart-count {
+      position:absolute; top:-4px; right:-4px; background:var(--accent);
+      color:white; font-size:0.65rem; font-weight:700; width:18px; height:18px;
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+    }
+    .btn-nav-primary { background:var(--primary) !important; color:white !important; }
+    .btn-nav-primary:hover { background:var(--primary-dark) !important; }
+
+    /* PAGES */
+    .page { display:none; min-height:calc(100vh - 64px); }
+    .page.active { display:block; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 50%, #1e3a5f 100%);
+      padding: 80px 2rem;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+      background: radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 60%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+    .hero-content { position:relative; z-index:1; max-width:700px; margin:0 auto; }
+    .hero h1 { font-size:3rem; font-weight:700; margin-bottom:1rem; }
+    .hero h1 span { color:var(--accent); }
+    .hero p { font-size:1.15rem; color:#94a3b8; margin-bottom:2rem; }
+    .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .btn { padding:12px 28px; border-radius:var(--radius); border:none; cursor:pointer; font-size:0.95rem; font-weight:600; transition:all 0.2s; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    .btn-primary { background:var(--primary); color:white; }
+    .btn-primary:hover { background:var(--primary-dark); transform:translateY(-2px); box-shadow:0 8px 20px rgba(37,99,235,0.4); }
+    .btn-outline { background:transparent; color:white; border:2px solid rgba(255,255,255,0.3); }
+    .btn-outline:hover { background:rgba(255,255,255,0.1); }
+    .btn-success { background:var(--success); color:white; }
+    .btn-success:hover { background:#059669; transform:translateY(-2px); }
+    .btn-danger { background:var(--danger); color:white; }
+    .btn-danger:hover { background:#dc2626; }
+
+    /* FEATURES */
+    .features { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:1.5rem; padding:3rem 2rem; max-width:1200px; margin:0 auto; }
+    .feature-card { background:white; border-radius:var(--radius); padding:1.5rem; text-align:center; box-shadow:var(--shadow); }
+    .feature-card i { font-size:2rem; color:var(--primary); margin-bottom:1rem; }
+    .feature-card h3 { font-size:1rem; font-weight:600; margin-bottom:0.5rem; }
+    .feature-card p { font-size:0.85rem; color:var(--gray); }
+
+    /* PRODUCTS */
+    .section { padding:2rem; max-width:1200px; margin:0 auto; }
+    .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; }
+    .section-header h2 { font-size:1.5rem; font-weight:700; }
+    .search-bar { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .search-bar input, .search-bar select {
+      padding:10px 16px; border:1.5px solid #e2e8f0; border-radius:var(--radius);
+      font-size:0.9rem; outline:none; transition:border 0.2s;
+    }
+    .search-bar input:focus, .search-bar select:focus { border-color:var(--primary); }
+    .search-bar input { min-width:220px; }
+    .products-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:1.5rem; }
+    .product-card {
+      background:white; border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow); transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,0.15); }
+    .product-img { width:100%; height:200px; object-fit:cover; background:var(--light); }
+    .product-body { padding:1rem; }
+    .product-cat { font-size:0.75rem; color:var(--primary); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+    .product-name { font-size:1rem; font-weight:600; margin:0.25rem 0; }
+    .product-desc { font-size:0.8rem; color:var(--gray); margin-bottom:0.75rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .product-footer { display:flex; align-items:center; justify-content:space-between; }
+    .product-price { font-size:1.1rem; font-weight:700; color:var(--primary); }
+    .product-stock { font-size:0.75rem; color:var(--gray); }
+    .add-cart-btn { padding:8px 14px; font-size:0.8rem; border-radius:8px; }
+    .out-of-stock { color:var(--danger); font-size:0.8rem; font-weight:600; }
+    .pagination { display:flex; justify-content:center; gap:0.5rem; margin-top:2rem; flex-wrap:wrap; }
+    .pagination button { padding:8px 16px; border:1.5px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; transition:all 0.2s; }
+    .pagination button.active, .pagination button:hover { background:var(--primary); color:white; border-color:var(--primary); }
+
+    /* MODAL */
+    .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; padding:1rem; }
+    .modal.open { display:flex; }
+    .modal-box { background:white; border-radius:var(--radius); padding:2rem; width:100%; max-width:460px; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+    .modal-box h2 { font-size:1.4rem; font-weight:700; margin-bottom:1.5rem; }
+    .form-group { margin-bottom:1rem; }
+    .form-group label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--dark2); }
+    .form-group input, .form-group select, .form-group textarea {
+      width:100%; padding:10px 14px; border:1.5px solid #e2e8f0; border-radius:8px;
+      font-size:0.9rem; outline:none; transition:border 0.2s; font-family:inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .form-error { color:var(--danger); font-size:0.8rem; margin-top:4px; }
+    .form-switch { text-align:center; margin-top:1rem; font-size:0.85rem; color:var(--gray); }
+    .form-switch a { color:var(--primary); cursor:pointer; }
+
+    /* CART */
+    .cart-container { max-width:900px; margin:0 auto; padding:2rem; }
+    .cart-item { background:white; border-radius:var(--radius); padding:1.25rem; margin-bottom:1rem; display:flex; align-items:center; gap:1rem; box-shadow:var(--shadow); }
+    .cart-item img { width:80px; height:80px; object-fit:cover; border-radius:8px; background:var(--light); }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-weight:600; margin-bottom:4px; }
+    .cart-item-price { color:var(--primary); font-weight:600; }
+    .cart-qty { display:flex; align-items:center; gap:0.5rem; }
+    .qty-btn { width:28px; height:28px; border:1.5px solid #e2e8f0; background:white; border-radius:6px; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; }
+    .qty-btn:hover { background:var(--light); }
+    .cart-summary { background:white; border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); margin-top:1rem; }
+    .cart-total { display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700; margin-bottom:1rem; }
+    .empty-state { text-align:center; padding:4rem 2rem; color:var(--gray); }
+    .empty-state i { font-size:3rem; margin-bottom:1rem; opacity:0.4; }
+
+    /* ORDERS */
+    .order-card { background:white; border-radius:var(--radius); padding:1.25rem; margin-bottom:1rem; box-shadow:var(--shadow); }
+    .order-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem; }
+    .order-id { font-weight:700; color:var(--primary); }
+    .status-badge { padding:4px 12px; border-radius:20px; font-size:0.75rem; font-weight:600; }
+    .status-pending { background:#fef3c7; color:#92400e; }
+    .status-processing { background:#dbeafe; color:#1e40af; }
+    .status-shipped { background:#d1fae5; color:#065f46; }
+    .status-delivered { background:#d1fae5; color:#065f46; }
+    .status-cancelled { background:#fee2e2; color:#991b1b; }
+
+    /* ADMIN */
+    .admin-layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 64px); }
+    .admin-sidebar { background:var(--dark); padding:1.5rem 0; }
+    .sidebar-item { padding:12px 1.5rem; color:#94a3b8; cursor:pointer; display:flex; align-items:center; gap:10px; font-size:0.9rem; transition:all 0.2s; }
+    .sidebar-item:hover, .sidebar-item.active { background:rgba(37,99,235,0.2); color:white; border-right:3px solid var(--primary); }
+    .sidebar-item i { width:18px; }
+    .admin-content { padding:2rem; background:var(--light); }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1.5rem; margin-bottom:2rem; }
+    .stat-card { background:white; border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); }
+    .stat-card .stat-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:1rem; font-size:1.2rem; }
+    .stat-card .stat-val { font-size:1.8rem; font-weight:700; margin-bottom:4px; }
+    .stat-card .stat-label { font-size:0.8rem; color:var(--gray); }
+    .icon-blue { background:#dbeafe; color:var(--primary); }
+    .icon-green { background:#d1fae5; color:var(--success); }
+    .icon-amber { background:#fef3c7; color:var(--accent); }
+    .icon-purple { background:#ede9fe; color:#7c3aed; }
+    .admin-table-wrap { background:white; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-top:1.5rem; }
+    .admin-table-header { padding:1rem 1.5rem; font-weight:700; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; }
+    table { width:100%; border-collapse:collapse; }
+    th { background:var(--light); padding:12px 16px; text-align:left; font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--gray); }
+    td { padding:12px 16px; border-bottom:1px solid #f1f5f9; font-size:0.9rem; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:#fafafa; }
+    .action-btns { display:flex; gap:6px; }
+    .btn-sm { padding:6px 12px; font-size:0.8rem; border-radius:6px; border:none; cursor:pointer; font-weight:600; transition:all 0.2s; }
+    .btn-edit { background:#dbeafe; color:var(--primary); }
+    .btn-edit:hover { background:var(--primary); color:white; }
+    .btn-del { background:#fee2e2; color:var(--danger); }
+    .btn-del:hover { background:var(--danger); color:white; }
+
+    /* TOAST */
+    .toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+    .toast { padding:12px 20px; border-radius:10px; color:white; font-size:0.9rem; font-weight:500; box-shadow:0 4px 16px rgba(0,0,0,0.2); animation:slideIn 0.3s ease; display:flex; align-items:center; gap:10px; }
+    .toast-success { background:var(--success); }
+    .toast-error { background:var(--danger); }
+    .toast-info { background:var(--primary); }
+    @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+    @media(max-width:768px) {
+      .hero h1 { font-size:2rem; }
+      .admin-layout { grid-template-columns:1fr; }
+      .admin-sidebar { display:none; }
+      .form-row { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('home')">
+    <div class="logo"><i class="fas fa-microchip"></i></div>
+    <span>GovindTech</span>
+  </a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <a href="#" onclick="showPage('products')" id="nav-products">Products</a>
+    <a href="#" onclick="showPage('orders')" id="nav-orders" style="display:none">My Orders</a>
+    <a href="#" onclick="showPage('admin')" id="nav-admin" style="display:none">Admin</a>
+    <button class="cart-btn" onclick="showPage('cart')">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+    <button id="nav-auth-btn" onclick="showModal('login')" class="btn-nav-primary">Login</button>
+    <button id="nav-logout-btn" onclick="logout()" style="display:none">Logout</button>
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="login-modal">
+  <div class="modal-box">
+    <h2><i class="fas fa-sign-in-alt" style="color:var(--primary)"></i> Login</h2>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="you@example.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••"/>
+    </div>
+    <div id="login-error" class="form-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="doLogin()">Login</button>
+    <div class="form-switch">Don't have an account? <a onclick="showModal('register')">Register</a></div>
+    <div style="text-align:right;margin-top:0.5rem"><a onclick="closeModal('login-modal')" style="font-size:0.8rem;color:var(--gray);cursor:pointer">Close</a></div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal" id="register-modal">
+  <div class="modal-box">
+    <h2><i class="fas fa-user-plus" style="color:var(--primary)"></i> Register</h2>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Your name"/>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="you@example.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="Min 6 characters"/>
+    </div>
+    <div id="reg-error" class="form-error"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:1rem" onclick="doRegister()">Create Account</button>
+    <div class="form-switch">Already have an account? <a onclick="showModal('login')">Login</a></div>
+    <div style="text-align:right;margin-top:0.5rem"><a onclick="closeModal('register-modal')" style="font-size:0.8rem;color:var(--gray);cursor:pointer">Close</a></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal" id="product-modal">
+  <div class="modal-box" style="max-width:560px">
+    <h2 id="product-modal-title">Add Product</h2>
+    <input type="hidden" id="product-id"/>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" id="p-name" placeholder="e.g. iPhone 15 Pro"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="p-category">
+          <option>Smartphones</option>
+          <option>Laptops</option>
+          <option>Tablets</option>
+          <option>Audio</option>
+          <option>Accessories</option>
+          <option>Electronics</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" id="p-price" placeholder="99999"/>
+      </div>
+      <div class="form-group">
+        <label>Stock</label>
+        <input type="number" id="p-stock" placeholder="10"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="p-desc" rows="3" placeholder="Product description..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Image URL</label>
+      <input type="text" id="p-image" placeholder="https://..."/>
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1rem">
+      <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+      <button class="btn btn-outline" style="color:var(--dark);border-color:#e2e8f0" onclick="closeModal('product-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HOME PAGE ── -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Welcome to <span>GovindTech</span></h1>
+      <p>Your trusted destination for the latest phones, laptops, tablets & gadgets at the best prices.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="showPage('products')"><i class="fas fa-shopping-bag"></i> Shop Now</button>
+        <button class="btn btn-outline" onclick="showPage('products')"><i class="fas fa-tag"></i> View Deals</button>
+      </div>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feature-card">
+      <i class="fas fa-shield-alt"></i>
+      <h3>Secure Payments</h3>
+      <p>Your transactions are protected with 256-bit SSL encryption.</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-truck"></i>
+      <h3>Fast Delivery</h3>
+      <p>Same-day delivery available in major cities across India.</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-undo"></i>
+      <h3>Easy Returns</h3>
+      <p>Hassle-free 7-day return policy on all products.</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-headset"></i>
+      <h3>24/7 Support</h3>
+      <p>Our team is always here to help you with any issues.</p>
+    </div>
+  </div>
+  <!-- Featured products -->
+  <div class="section">
+    <div class="section-header"><h2>🔥 Featured Products</h2></div>
+    <div class="products-grid" id="featured-grid"></div>
+  </div>
+</div>
+
+<!-- ── PRODUCTS PAGE ── -->
+<div class="page" id="page-products">
+  <div class="section">
+    <div class="section-header">
+      <h2>All Products</h2>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="🔍 Search products..." oninput="filterProducts()"/>
+        <select id="cat-filter" onchange="filterProducts()">
+          <option value="">All Categories</option>
+          <option>Smartphones</option>
+          <option>Laptops</option>
+          <option>Tablets</option>
+          <option>Audio</option>
+          <option>Accessories</option>
+        </select>
+      </div>
+    </div>
+    <div class="products-grid" id="products-grid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- ── CART PAGE ── -->
+<div class="page" id="page-cart">
+  <div class="cart-container">
+    <h2 style="margin-bottom:1.5rem">🛒 Shopping Cart</h2>
+    <div id="cart-items"></div>
+    <div id="cart-summary-box"></div>
+  </div>
+</div>
+
+<!-- ── ORDERS PAGE ── -->
+<div class="page" id="page-orders">
+  <div class="section">
+    <h2 style="margin-bottom:1.5rem">📦 My Orders</h2>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<!-- ── ADMIN PAGE ── -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <div class="admin-sidebar">
+      <div style="padding:1rem 1.5rem;margin-bottom:0.5rem">
+        <div style="color:#94a3b8;font-size:0.75rem;text-transform:uppercase;letter-spacing:1px">Admin Panel</div>
+      </div>
+      <div class="sidebar-item active" onclick="showAdminTab('dashboard')" id="sidebar-dashboard"><i class="fas fa-chart-pie"></i> Dashboard</div>
+      <div class="sidebar-item" onclick="showAdminTab('products')" id="sidebar-products"><i class="fas fa-box"></i> Products</div>
+      <div class="sidebar-item" onclick="showAdminTab('orders')" id="sidebar-orders"><i class="fas fa-receipt"></i> Orders</div>
+      <div class="sidebar-item" onclick="showAdminTab('users')" id="sidebar-users"><i class="fas fa-users"></i> Users</div>
+    </div>
+    <div class="admin-content">
+      <!-- Dashboard -->
+      <div id="admin-dashboard">
+        <h2 style="margin-bottom:1.5rem">Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon icon-blue"><i class="fas fa-users"></i></div><div class="stat-val" id="stat-users">0</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-card"><div class="stat-icon icon-amber"><i class="fas fa-receipt"></i></div><div class="stat-val" id="stat-orders">0</div><div class="stat-label">Total Orders</div></div>
+          <div class="stat-card"><div class="stat-icon icon-green"><i class="fas fa-rupee-sign"></i></div><div class="stat-val" id="stat-revenue">₹0</div><div class="stat-label">Revenue</div></div>
+          <div class="stat-card"><div class="stat-icon icon-purple"><i class="fas fa-box"></i></div><div class="stat-val" id="stat-products">0</div><div class="stat-label">Products</div></div>
+        </div>
+        <div class="admin-table-wrap">
+          <div class="admin-table-header">Recent Orders</div>
+          <table><thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody id="recent-orders-table"></tbody></table>
+        </div>
+      </div>
+      <!-- Products -->
+      <div id="admin-products" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+          <h2>Products</h2>
+          <button class="btn btn-primary" onclick="openAddProduct()"><i class="fas fa-plus"></i> Add Product</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table><thead><tr><th>#</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="admin-products-table"></tbody></table>
+        </div>
+      </div>
+      <!-- Orders -->
+      <div id="admin-orders" style="display:none">
+        <h2 style="margin-bottom:1.5rem">All Orders</h2>
+        <div class="admin-table-wrap">
+          <table><thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Update</th></tr></thead>
+          <tbody id="admin-orders-table"></tbody></table>
+        </div>
+      </div>
+      <!-- Users -->
+      <div id="admin-users" style="display:none">
+        <h2 style="margin-bottom:1.5rem">All Users</h2>
+        <div class="admin-table-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="admin-users-table"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let cart = JSON.parse(localStorage.getItem('govindtech_cart') || '[]');
+let token = localStorage.getItem('govindtech_token');
+let currentUser = JSON.parse(localStorage.getItem('govindtech_user') || 'null');
+let currentPage = 1;
+
+// ── NAV ──────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  if (name === 'products') loadProducts();
+  if (name === 'cart') renderCart();
+  if (name === 'orders') loadOrders();
+  if (name === 'admin') loadAdminDashboard();
+  if (name === 'home') loadFeatured();
+}
+
+function updateNav() {
+  const loggedIn = !!token;
+  document.getElementById('nav-auth-btn').style.display = loggedIn ? 'none' : '';
+  document.getElementById('nav-logout-btn').style.display = loggedIn ? '' : 'none';
+  document.getElementById('nav-orders').style.display = loggedIn ? '' : 'none';
+  document.getElementById('nav-admin').style.display = (loggedIn && currentUser?.role === 'admin') ? '' : 'none';
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':type==='error'?'exclamation-circle':'info-circle'}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ── MODALS ───────────────────────────────────────────────────
+function showModal(name) {
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+  if (name === 'login') document.getElementById('login-modal').classList.add('open');
+  if (name === 'register') document.getElementById('register-modal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── AUTH ─────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  document.getElementById('login-error').textContent = '';
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+    if (!r.ok) { document.getElementById('login-error').textContent = data.error || 'Login failed'; return; }
+    token = data.token; currentUser = data.user;
+    localStorage.setItem('govindtech_token', token);
+    localStorage.setItem('govindtech_user', JSON.stringify(currentUser));
+    closeModal('login-modal');
+    updateNav();
+    toast(`Welcome back, ${currentUser.name}!`, 'success');
+    if (currentUser.role === 'admin') showPage('admin');
+  } catch(e) { document.getElementById('login-error').textContent = 'Connection error'; }
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+  document.getElementById('reg-error').textContent = '';
+  try {
+    const r = await fetch(`${API}/auth/register`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await r.json();
+    if (!r.ok) { document.getElementById('reg-error').textContent = data.error || data.errors?.[0]?.msg || 'Registration failed'; return; }
+    token = data.token; currentUser = data.user;
+    localStorage.setItem('govindtech_token', token);
+    localStorage.setItem('govindtech_user', JSON.stringify(currentUser));
+    closeModal('register-modal');
+    updateNav();
+    toast(`Account created! Welcome, ${currentUser.name}!`, 'success');
+  } catch(e) { document.getElementById('reg-error').textContent = 'Connection error'; }
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('govindtech_token');
+  localStorage.removeItem('govindtech_user');
+  updateNav();
+  showPage('home');
+  toast('Logged out successfully', 'info');
+}
+
+// ── PRODUCTS ─────────────────────────────────────────────────
+function priceInr(p) { return '₹' + Number(p).toLocaleString('en-IN'); }
+
+function productCard(p) {
+  const inStock = p.stock > 0;
+  return `<div class="product-card">
+    <img class="product-img" src="${p.image_url || 'https://via.placeholder.com/400x300/e2e8f0/64748b?text=No+Image'}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/400x300/e2e8f0/64748b?text=No+Image'"/>
+    <div class="product-body">
+      <div class="product-cat">${p.category}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.description || ''}</div>
+      <div class="product-footer">
+        <div>
+          <div class="product-price">${priceInr(p.price)}</div>
+          <div class="product-stock">${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}</div>
+        </div>
+        ${inStock ? `<button class="btn btn-primary add-cart-btn" onclick="addToCart(${JSON.stringify(p).replace(/"/g,'&quot;')})"><i class="fas fa-cart-plus"></i> Add</button>` : `<span class="out-of-stock">Out of Stock</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function loadFeatured() {
+  try {
+    const r = await fetch(`${API}/products?limit=4`);
+    const data = await r.json();
+    document.getElementById('featured-grid').innerHTML = data.products.map(productCard).join('');
+  } catch(e) {}
+}
+
+async function loadProducts() {
+  const search = document.getElementById('search-input')?.value || '';
+  const cat = document.getElementById('cat-filter')?.value || '';
+  try {
+    const r = await fetch(`${API}/products?search=${encodeURIComponent(search)}&category=${encodeURIComponent(cat)}&page=${currentPage}&limit=8`);
+    const data = await r.json();
+    document.getElementById('products-grid').innerHTML = data.products.map(productCard).join('');
+    renderPagination(data.total, data.limit);
+  } catch(e) {}
+}
+
+function filterProducts() { currentPage = 1; loadProducts(); }
+
+function renderPagination(total, limit) {
+  const pages = Math.ceil(total / limit);
+  const c = document.getElementById('pagination');
+  c.innerHTML = '';
+  for (let i = 1; i <= pages; i++) {
+    const btn = document.createElement('button');
+    btn.textContent = i;
+    if (i === currentPage) btn.classList.add('active');
+    btn.onclick = () => { currentPage = i; loadProducts(); };
+    c.appendChild(btn);
+  }
+}
+
+// ── CART ─────────────────────────────────────────────────────
+function addToCart(product) {
+  const idx = cart.findIndex(i => i.id === product.id);
+  if (idx >= 0) cart[idx].qty++;
+  else cart.push({ ...product, qty: 1 });
+  saveCart();
+  toast(`${product.name} added to cart!`, 'success');
+}
+
+function saveCart() {
+  localStorage.setItem('govindtech_cart', JSON.stringify(cart));
+  document.getElementById('cart-count').textContent = cart.reduce((s,i) => s+i.qty, 0);
+}
+
+function renderCart() {
+  const c = document.getElementById('cart-items');
+  const s = document.getElementById('cart-summary-box');
+  if (cart.length === 0) {
+    c.innerHTML = `<div class="empty-state"><i class="fas fa-shopping-cart"></i><p>Your cart is empty</p><button class="btn btn-primary" onclick="showPage('products')" style="margin-top:1rem">Shop Now</button></div>`;
+    s.innerHTML = '';
+    return;
+  }
+  c.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img src="${item.image_url || 'https://via.placeholder.com/80x80'}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/80x80'"/>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${priceInr(item.price)}</div>
+      </div>
+      <div class="cart-qty">
+        <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+        <span style="font-weight:600;min-width:20px;text-align:center">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+      </div>
+      <div style="font-weight:700;color:var(--primary);min-width:80px;text-align:right">${priceInr(item.price * item.qty)}</div>
+      <button class="btn btn-danger btn-sm" onclick="removeFromCart(${item.id})" style="margin-left:0.5rem"><i class="fas fa-trash"></i></button>
+    </div>`).join('');
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  s.innerHTML = `<div class="cart-summary">
+    <div class="cart-total"><span>Total</span><span>${priceInr(total)}</span></div>
+    <button class="btn btn-success" style="width:100%" onclick="placeOrder()"><i class="fas fa-check-circle"></i> Place Order</button>
+  </div>`;
+}
+
+function changeQty(id, delta) {
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  renderCart();
+}
+
+async function placeOrder() {
+  if (!token) { toast('Please login to place an order', 'error'); showModal('login'); return; }
+  if (cart.length === 0) return;
+  try {
+    const items = cart.map(i => ({ product_id: i.id, quantity: i.qty }));
+    const r = await fetch(`${API}/orders`, {
+      method: 'POST', headers: {'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({ items })
+    });
+    const data = await r.json();
+    if (!r.ok) { toast(data.error || 'Order failed', 'error'); return; }
+    cart = [];
+    saveCart();
+    renderCart();
+    toast(`Order #${data.orderId} placed successfully! Total: ${priceInr(data.total)}`, 'success');
+    showPage('orders');
+  } catch(e) { toast('Connection error', 'error'); }
+}
+
+// ── ORDERS ───────────────────────────────────────────────────
+async function loadOrders() {
+  if (!token) { document.getElementById('orders-list').innerHTML = '<div class="empty-state"><i class="fas fa-lock"></i><p>Please login to view orders</p></div>'; return; }
+  try {
+    const r = await fetch(`${API}/orders/my-orders`, { headers: {'Authorization':`Bearer ${token}`} });
+    const orders = await r.json();
+    if (orders.length === 0) {
+      document.getElementById('orders-list').innerHTML = '<div class="empty-state"><i class="fas fa-box-open"></i><p>No orders yet</p><button class="btn btn-primary" onclick="showPage(\'products\')" style="margin-top:1rem">Shop Now</button></div>';
+      return;
+    }
+    document.getElementById('orders-list').innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-id">Order #${o.id}</span>
+          <span class="status-badge status-${o.status}">${o.status.toUpperCase()}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--gray)">Products: ${o.product_names || 'N/A'}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:0.5rem">
+          <span style="font-size:0.85rem;color:var(--gray)">${new Date(o.created_at).toLocaleDateString('en-IN')}</span>
+          <span style="font-weight:700;color:var(--primary)">${priceInr(o.total)}</span>
+        </div>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+// ── ADMIN ────────────────────────────────────────────────────
+function showAdminTab(tab) {
+  ['dashboard','products','orders','users'].forEach(t => {
+    document.getElementById('admin-' + t).style.display = t === tab ? '' : 'none';
+    document.getElementById('sidebar-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'dashboard') loadAdminDashboard();
+  if (tab === 'products') loadAdminProducts();
+  if (tab === 'orders') loadAdminOrders();
+  if (tab === 'users') loadAdminUsers();
+}
+
+async function loadAdminDashboard() {
+  try {
+    const r = await fetch(`${API}/admin/stats`, { headers: {'Authorization':`Bearer ${token}`} });
+    const d = await r.json();
+    document.getElementById('stat-users').textContent = d.total_users;
+    document.getElementById('stat-orders').textContent = d.total_orders;
+    document.getElementById('stat-revenue').textContent = priceInr(d.total_revenue);
+    document.getElementById('stat-products').textContent = d.total_products;
+    document.getElementById('recent-orders-table').innerHTML = (d.recent_orders || []).map(o => `
+      <tr><td>#${o.id}</td><td>${o.user_name}</td><td>${priceInr(o.total)}</td>
+      <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+      <td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td></tr>`).join('');
+  } catch(e) {}
+}
+
+async function loadAdminProducts() {
+  try {
+    const r = await fetch(`${API}/products?limit=100`);
+    const d = await r.json();
+    document.getElementById('admin-products-table').innerHTML = d.products.map(p => `
+      <tr><td>${p.id}</td><td>${p.name}</td><td>${p.category}</td>
+      <td>${priceInr(p.price)}</td><td>${p.stock}</td>
+      <td class="action-btns">
+        <button class="btn-sm btn-edit" onclick="openEditProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})"><i class="fas fa-edit"></i></button>
+        <button class="btn-sm btn-del" onclick="deleteProduct(${p.id})"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('');
+  } catch(e) {}
+}
+
+async function loadAdminOrders() {
+  try {
+    const r = await fetch(`${API}/orders`, { headers: {'Authorization':`Bearer ${token}`} });
+    const orders = await r.json();
+    document.getElementById('admin-orders-table').innerHTML = orders.map(o => `
+      <tr><td>#${o.id}</td><td>${o.user_name}</td><td>${priceInr(o.total)}</td>
+      <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+      <td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+      <td><select onchange="updateOrderStatus(${o.id},this.value)" style="padding:4px 8px;border-radius:6px;border:1px solid #e2e8f0;font-size:0.8rem">
+        ${['pending','processing','shipped','delivered','cancelled'].map(s => `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+      </select></td></tr>`).join('');
+  } catch(e) {}
+}
+
+async function loadAdminUsers() {
+  try {
+    const r = await fetch(`${API}/admin/users`, { headers: {'Authorization':`Bearer ${token}`} });
+    const users = await r.json();
+    document.getElementById('admin-users-table').innerHTML = users.map(u => `
+      <tr><td>${u.id}</td><td>${u.name}</td><td>${u.email}</td>
+      <td><span class="status-badge ${u.role==='admin'?'status-shipped':'status-processing'}">${u.role}</span></td>
+      <td>${new Date(u.created_at).toLocaleDateString('en-IN')}</td>
+      <td>${u.role !== 'admin' ? `<button class="btn-sm btn-del" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>` : '—'}</td></tr>`).join('');
+  } catch(e) {}
+}
+
+function openAddProduct() {
+  document.getElementById('product-modal-title').textContent = 'Add Product';
+  document.getElementById('product-id').value = '';
+  ['p-name','p-price','p-stock','p-desc','p-image'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('product-modal').classList.add('open');
+}
+
+function openEditProduct(p) {
+  document.getElementById('product-modal-title').textContent = 'Edit Product';
+  document.getElementById('product-id').value = p.id;
+  document.getElementById('p-name').value = p.name;
+  document.getElementById('p-price').value = p.price;
+  document.getElementById('p-stock').value = p.stock;
+  document.getElementById('p-desc').value = p.description || '';
+  document.getElementById('p-image').value = p.image_url || '';
+  document.getElementById('p-category').value = p.category || 'Electronics';
+  document.getElementById('product-modal').classList.add('open');
+}
+
+async function saveProduct() {
+  const id = document.getElementById('product-id').value;
+  const body = {
+    name: document.getElementById('p-name').value,
+    price: document.getElementById('p-price').value,
+    stock: document.getElementById('p-stock').value,
+    description: document.getElementById('p-desc').value,
+    image_url: document.getElementById('p-image').value,
+    category: document.getElementById('p-category').value,
+  };
+  try {
+    const url = id ? `${API}/products/${id}` : `${API}/products`;
+    const method = id ? 'PUT' : 'POST';
+    const r = await fetch(url, { method, headers: {'Content-Type':'application/json','Authorization':`Bearer ${token}`}, body: JSON.stringify(body) });
+    if (!r.ok) { toast('Failed to save product', 'error'); return; }
+    closeModal('product-modal');
+    loadAdminProducts();
+    toast(id ? 'Product updated!' : 'Product added!', 'success');
+  } catch(e) { toast('Error saving product', 'error'); }
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  await fetch(`${API}/products/${id}`, { method:'DELETE', headers:{'Authorization':`Bearer ${token}`} });
+  loadAdminProducts();
+  toast('Product deleted', 'info');
+}
+
+async function updateOrderStatus(id, status) {
+  await fetch(`${API}/orders/${id}/status`, { method:'PUT', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`}, body: JSON.stringify({ status }) });
+  toast('Order status updated', 'success');
+}
+
+async function deleteUser(id) {
+  if (!confirm('Delete this user?')) return;
+  await fetch(`${API}/admin/users/${id}`, { method:'DELETE', headers:{'Authorization':`Bearer ${token}`} });
+  loadAdminUsers();
+  toast('User deleted', 'info');
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+updateNav();
+saveCart();
+loadFeatured();
+</script>
+</body>
+</html>

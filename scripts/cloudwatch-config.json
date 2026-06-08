@@ -1,0 +1,64 @@
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "run_as_user": "root"
+  },
+  "metrics": {
+    "append_dimensions": {
+      "InstanceId": "${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "cpu": {
+        "measurement": ["cpu_usage_idle", "cpu_usage_user", "cpu_usage_system"],
+        "metrics_collection_interval": 60,
+        "totalcpu": true
+      },
+      "mem": {
+        "measurement": ["mem_used_percent", "mem_available", "mem_total"],
+        "metrics_collection_interval": 60
+      },
+      "disk": {
+        "measurement": ["used_percent", "free", "total"],
+        "metrics_collection_interval": 60,
+        "resources": ["/"]
+      },
+      "net": {
+        "measurement": ["bytes_sent", "bytes_recv", "packets_sent", "packets_recv"],
+        "metrics_collection_interval": 60
+      }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/nginx/govindtech_access.log",
+            "log_group_name": "/govindtech/nginx/access",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/nginx/govindtech_error.log",
+            "log_group_name": "/govindtech/nginx/error",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/govindtech/app.log",
+            "log_group_name": "/govindtech/app",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/govindtech/security.log",
+            "log_group_name": "/govindtech/security",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/auth.log",
+            "log_group_name": "/govindtech/auth",
+            "log_stream_name": "{instance_id}"
+          }
+        ]
+      }
+    }
+  }
+}

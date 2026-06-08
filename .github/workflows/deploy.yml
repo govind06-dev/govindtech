@@ -1,0 +1,57 @@
+name: GovindTech CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Docker image
+        run: docker build -t govindtech:latest .
+
+      - name: Deployment notification
+        run: echo "Build successful - deploying to EC2"
+
+      - name: Post Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Post Checkout code
+        uses: actions/checkout@v4
+
+      - name: Complete job
+        uses: appleboy/ssh-action@master
+        if: github.ref == 'refs/heads/main'
+        with:
+          host: ${{ secrets.BASTION_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            ssh -o StrictHostKeyChecking=no ubuntu@${{ secrets.EC2_PRIVATE_IP }} << 'ENDSSH'
+              cd /home/ubuntu/govindtech
+              git pull origin main
+              npm install --production
+              pm2 restart govindtech-app || pm2 start src/app.js --name govindtech-app
+              pm2 save
+            ENDSSH
